@@ -15,6 +15,7 @@ class BaseModuleService:
     ACTION_RULES: dict[str, str] = {}
     NEGATIVE_ACTIONS: list[str] = []
     ACTION_HOLD = None
+    TERMINAL_STATUSES: tuple[str, ...] | None = None
 
     def list_entries(
         self,
@@ -65,11 +66,11 @@ class BaseModuleService:
         self.after_create(entry)
         return entry, []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(self, entry_id: int, action: str, remark: str | None = None) -> tuple[dict[str, Any] | None, str]:
         with store.edit(self.MODULE):
-            return self._run_action(entry_id, action)
+            return self._run_action(entry_id, action, remark)
 
-    def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def _run_action(self, entry_id: int, action: str, remark: str | None = None) -> tuple[dict[str, Any] | None, str]:
         entry = store.find(self.MODULE, entry_id)
         if entry is None:
             return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
@@ -85,7 +86,8 @@ class BaseModuleService:
                    for row in store.rows(hold['source'])):
                 return None, hold['message']
         entry["status"] = target
-        entry["pending"] = target not in ("已确认", self.STATUS_ORDER[-1])
+        terminal = self.TERMINAL_STATUSES or ("已确认", self.STATUS_ORDER[-1])
+        entry["pending"] = target not in terminal
         entry["abnormal"] = action in self.NEGATIVE_ACTIONS
         self.after_action(entry, action)
         return entry, f"{self.ENTITY}已{action}"

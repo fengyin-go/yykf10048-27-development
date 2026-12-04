@@ -20,6 +20,7 @@ from app.services.drain import DrainService
 from app.services.alert import AlertService
 from app.services.checkpoint import CheckpointService
 from app.services.deadletter import DeadletterService
+from app.services.disposition import DispositionService
 from app.services.namespace import NamespaceService
 from app.services.circuit import CircuitService
 
@@ -42,6 +43,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "alert": AlertService(),
     "checkpoint": CheckpointService(),
     "deadletter": DeadletterService(),
+    "disposition": DispositionService(),
     "namespace": NamespaceService(),
     "circuit": CircuitService(),
 }
